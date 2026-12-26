@@ -1,0 +1,46 @@
+# Theory handbook
+
+Why the models are correct, from the repository alone: every law and formula the code relies on, each stated in Markdown **with a figure**, its assumptions, a derivation outline or a reference, the place in the code that implements it, and the test that checks it numerically within a stated tolerance.
+
+- Conventions: SI units, angles in radians; standard Denavit–Hartenberg parameters $(a_i, \alpha_i, d_i, \theta_i)$ with revolute joints, $\theta_i$ = offset + joint variable $q_i$; a transform is a $4 \times 4$ homogeneous matrix acting on column vectors; the planar arm moves in the $x$–$y$ plane of the base frame.
+- The reference poses are the closed forms, written out in the tests independently of `src/kinematics.c`; the test configurations are random from fixed seeds.
+- Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+
+## Pages
+
+1. [Forward kinematics of a planar arm](01-forward-kinematics.md) — the Denavit–Hartenberg transform, the pose of a planar arm, the reach of a two-link arm
+
+## How the pieces depend on each other
+
+```mermaid
+flowchart TD
+    S01["S01 DH transform A = Rz Tz Tx Rx: closed form, a rigid motion"] --> S02["S02 planar arm: x, y = sums of a_i cos, sin of the partial angle sums"]
+    S02 --> S03["S03 two-link reach: law of cosines, annulus |a1 - a2| <= r <= a1 + a2"]
+```
+
+## Coverage: statement → page → figure → code → test
+
+| ID | Statement | Page | Figure | Code | Test |
+|---|---|---|---|---|---|
+| S01 | $A_i = R_z(\theta_i) T_z(d_i) T_x(a_i) R_x(\alpha_i)$ equals the closed-form Denavit–Hartenberg matrix, its rotation block satisfies $R^\top R = I$ and $\det R = 1$, and the pose is $T = A_1 \cdots A_n$ | [1](01-forward-kinematics.md) | `figures/frames.svg` | `src/kinematics.c#dh_transform`, `src/kinematics.c#transform_mul`, `src/kinematics.c#forward_kinematics` | `tests/test_kinematics.c#test_dh_transform` |
+| S02 | With $\alpha_i = d_i = 0$ the hand is at $x = \sum a_i \cos(\theta_1 + \cdots + \theta_i)$, $y = \sum a_i \sin(\theta_1 + \cdots + \theta_i)$ and points along $\varphi = \sum \theta_i$; frame $k$ sits at the partial sum | [1](01-forward-kinematics.md) | `figures/arm.svg` | `src/kinematics.c#forward_kinematics`, `src/kinematics.c#planar_arm_pose` | `tests/test_kinematics.c#test_planar_forward_kinematics` |
+| S03 | A two-link arm reaches $r = \sqrt{a_1^2 + a_2^2 + 2a_1a_2\cos\theta_2}$, so its workspace is the annulus $\lvert a_1 - a_2 \rvert \le r \le a_1 + a_2$; $n$ links reach between $\max(0, 2\max a_i - \sum a_i)$ and $\sum a_i$ | [1](01-forward-kinematics.md) | `figures/workspace.svg` | `src/kinematics.c#planar_arm_pose` | `tests/test_kinematics.c#test_two_link_workspace` |
+
+## Checks and tolerances
+
+The poses are sums and products of a few numbers of size about 1, so the closed forms and the products of matrices can differ only by rounding, a few units of $1 \times 10^{-16}$; the tolerance $1 \times 10^{-12}$ (in metres and radians) leaves room for that and nothing else. A largest error that is not a number counts as a failure, and every check needs all its configurations compared.
+
+| Test | What is compared | Tolerance |
+|---|---|---|
+| `test_dh_transform` | 200 random links: every entry of `dh_transform` against the closed form; $\lVert R^\top R - I \rVert_{\max}$; $\lvert \det R - 1 \rvert$; the last row against $(0, 0, 0, 1)$; 200 links compared | $1 \times 10^{-12}$; $1 \times 10^{-14}$; $1 \times 10^{-14}$; exact |
+| `test_planar_forward_kinematics` | $n = 1, \dots, 6$ links, 500 random configurations each: the hand and every frame origin of `forward_kinematics`, and $x$, $y$ of `planar_arm_pose`, against the sums; $\varphi$ against $\sum \theta_i$ on the circle; 3000 configurations compared | $1 \times 10^{-12}$ m; $1 \times 10^{-12}$ rad |
+| `test_two_link_workspace` | $a = (1, 0.6)$ m, 10000 random configurations: $r$ against the law of cosines and against $[0.4, 1.6]$ m; the stretched and folded arm against 1.6 and 0.4 m; $a = (1, 0.3, 0.2)$ m, 10000 configurations: $r$ against $[0.5, 1.5]$ m; 20000 configurations compared | $1 \times 10^{-12}$ m |
+
+## Public functions that state no law
+
+These are plumbing; they appear here so that the check can tell "not a law" from "forgotten".
+
+| Function | What it is |
+|---|---|
+| `src/svg.c#svg_plot` | writes the line and point charts of this handbook (`make theory-figs`) |
