@@ -36,6 +36,7 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_dh_transform` | 200 random links: every entry of `dh_transform` against the closed form; $\lVert R^\top R - I \rVert_{\max}$; $\lvert \det R - 1 \rvert$; the last row against $(0, 0, 0, 1)$; 200 links compared | $1 \times 10^{-12}$; $1 \times 10^{-14}$; $1 \times 10^{-14}$; exact |
 | `test_planar_forward_kinematics` | $n = 1, \dots, 6$ links, 500 random configurations each: the hand and every frame origin of `forward_kinematics`, and $x$, $y$ of `planar_arm_pose`, against the sums; $\varphi$ against $\sum \theta_i$ on the circle; 3000 configurations compared | $1 \times 10^{-12}$ m; $1 \times 10^{-12}$ rad |
 | `test_two_link_workspace` | $a = (1, 0.6)$ m, 10000 random configurations: $r$ against the law of cosines and against $[0.4, 1.6]$ m; the stretched and folded arm against 1.6 and 0.4 m; $a = (1, 0.3, 0.2)$ m, 10000 configurations: $r$ against $[0.5, 1.5]$ m; 20000 configurations compared | $1 \times 10^{-12}$ m |
+| `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
 
