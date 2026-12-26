@@ -14,6 +14,16 @@ static double worse(double m, double d)
     return d <= m ? m : d;
 }
 
+/* worse keeps a NaN held in either argument, so an error seeded with NaN for a refused call stays
+ * NaN after finite values are folded in. */
+static void test_worse_keeps_nan(void)
+{
+    CHECK(isnan(worse(NAN, 1.0)));
+    CHECK(isnan(worse(1.0, NAN)));
+    CHECK(worse(1.0, 2.0) == 2.0);
+    CHECK(worse(2.0, 1.0) == 2.0);
+}
+
 /* splitmix64: a fixed-seed generator, uniform in [lo, hi). */
 static uint64_t state = 0x9e3779b97f4a7c15u;
 
@@ -192,5 +202,6 @@ int main(void)
     RUN(test_dh_transform);
     RUN(test_planar_forward_kinematics);
     RUN(test_two_link_workspace);
+    RUN(test_worse_keeps_nan);
     CHECK_DONE();
 }
