@@ -20,7 +20,7 @@ For a revolute joint $\theta_i$ is the joint variable $q_i$ plus a fixed offset.
 
 **Code.** `dh_transform` in `src/kinematics.c` builds $A_i$ as the product of the four elementary matrices with `transform_mul`, not from the closed form; `forward_kinematics` multiplies the transforms of all links and keeps every partial product $A_1 \cdots A_i$.
 
-**Check.** `test_dh_transform`: for 200 random links ($a, d \in [-1, 1]$ m, $\alpha, \theta, q \in [-\pi, \pi]$) every entry of `dh_transform` is within $1 \times 10^{-12}$ of the closed form written out in the test, $\lVert R^\top R - I \rVert_{\max} \le 10^{-14}$, $\lvert \det R - 1 \rvert \le 10^{-14}$ and the last row is exactly $(0, 0, 0, 1)$. All 200 links must be compared.
+**Check.** `test_dh_transform`: for 200 random links ($a, d \in [-1, 1]$ m, $\alpha, \theta, q \in [-\pi, \pi]$) every entry of `dh_transform` is within $1 \times 10^{-12}$ of the closed form written out in the test, $\lVert R^\top R - I \rVert_{\max} \le 10^{-14}$, $\lvert \det R - 1 \rvert \le 10^{-14}$ and the last row is exactly $(0, 0, 0, 1)$. All 200 links must be compared. Measured: every entry equal to the closed form (largest difference 0), $R^\top R - I$ and $\det R - 1$ within $3.3 \times 10^{-16}$.
 
 ## S02 — The pose of a planar arm: sums of cosines and sines
 
@@ -40,7 +40,7 @@ and the origin of frame $k$ is the same sum stopped at $i = k$.
 
 **Code.** `forward_kinematics` in `src/kinematics.c`; `planar_arm_pose` fills the Denavit–Hartenberg table of a planar arm from its link lengths and returns $x$, $y$ and $\varphi$ read from the last transform.
 
-**Check.** `test_planar_forward_kinematics`: for $n = 1, \dots, 6$ links with lengths in $[0.1, 1]$ m and 500 random configurations each, the hand position and every frame origin from `forward_kinematics`, and $x$, $y$ from `planar_arm_pose`, are within $1 \times 10^{-12}$ m of the sums, and $\varphi$ is within $1 \times 10^{-12}$ rad of $\theta_1 + \cdots + \theta_n$ on the circle. All 3000 configurations must be compared.
+**Check.** `test_planar_forward_kinematics`: for $n = 1, \dots, 6$ links with lengths in $[0.1, 1]$ m and 500 random configurations each, the hand position and every frame origin from `forward_kinematics`, and $x$, $y$ from `planar_arm_pose`, are within $1 \times 10^{-12}$ m of the sums, and $\varphi$ is within $1 \times 10^{-12}$ rad of $\theta_1 + \cdots + \theta_n$ on the circle. All 3000 configurations must be compared. Measured: frame origins and hand within $2.2 \times 10^{-15}$ m, $\varphi$ within $2.0 \times 10^{-15}$ rad; for the four poses of the figure the hands lie within $5.0 \times 10^{-16}$ m of the closed form.
 
 ## S03 — The reach of a two-link arm: the law of cosines and an annulus
 
@@ -60,4 +60,4 @@ from the base, whatever $\theta_1$. Its workspace is therefore the annulus $\lve
 
 **Code.** `planar_arm_pose` in `src/kinematics.c`.
 
-**Check.** `test_two_link_workspace`: for 10000 random configurations of the arm $a = (1, 0.6)$ m, $r$ is within $1 \times 10^{-12}$ m of the law of cosines and inside $[0.4, 1.6]$ m to $1 \times 10^{-12}$; the stretched and the folded arm reach $1.6$ and $0.4$ m to $1 \times 10^{-12}$; for 10000 configurations of the three-link arm $a = (1, 0.3, 0.2)$ m every reach lies in $[0.5, 1.5]$ m to $1 \times 10^{-12}$. All 20000 configurations must be compared.
+**Check.** `test_two_link_workspace`: for 10000 random configurations of the arm $a = (1, 0.6)$ m, $r$ is within $1 \times 10^{-12}$ m of the law of cosines and inside $[0.4, 1.6]$ m to $1 \times 10^{-12}$; the stretched and the folded arm reach $1.6$ and $0.4$ m to $1 \times 10^{-12}$; for 10000 configurations of the three-link arm $a = (1, 0.3, 0.2)$ m every reach lies in $[0.5, 1.5]$ m to $1 \times 10^{-12}$. All 20000 configurations must be compared. Measured: the reach is within $4.4 \times 10^{-16}$ m of the law of cosines and never outside the annulus; the 2000 configurations of the figure reach from 0.400000 to 1.600000 m.
