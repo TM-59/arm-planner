@@ -2,15 +2,42 @@
 
 Robotics in C11: forward and inverse kinematics, Jacobians, trajectories and path planning for robot arms and mobile robots, each checked against theory.
 
-Plain C11 with only `libm`. Every law, formula or theorem the code relies on is stated in the theory handbook (`docs/theory`) with a figure, the function that implements it and the test that checks it numerically.
+Plain C11 with only `libm`. Every law, formula or theorem the code relies on is stated in the theory handbook ([docs/theory](docs/theory/README.md)) with a figure, the function that implements it and the test that checks it numerically.
 
-## Status
+## Models
 
-Work in progress. The first model and the theory handbook skeleton come in M1.
+### Forward kinematics of a planar arm
+
+Each link is described by its standard Denavit–Hartenberg parameters $(a_i, \alpha_i, d_i, \theta_i)$ and contributes the homogeneous transform $A_i = R_z(\theta_i) T_z(d_i) T_x(a_i) R_x(\alpha_i)$; the pose of the hand is $A_1 A_2 \cdots A_n$. For a planar arm ($\alpha_i = d_i = 0$) the hand is at $x = \sum a_i \cos(\theta_1 + \cdots + \theta_i)$, $y = \sum a_i \sin(\theta_1 + \cdots + \theta_i)$, and a two-link arm reaches exactly the annulus $\lvert a_1 - a_2 \rvert \le r \le a_1 + a_2$ ([src/kinematics.c](src/kinematics.c), theory in [docs/theory/01-forward-kinematics.md](docs/theory/01-forward-kinematics.md)).
+
+![A three-link planar arm in four poses, with the closed-form hand positions](docs/theory/figures/arm.svg)
+
+![Hand positions of a two-link arm and the circles that bound them](docs/theory/figures/workspace.svg)
+
+What `make test` compares with theory (measured on the current code; random links and configurations from fixed seeds):
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 200 random links: `dh_transform`, built as a product of four elementary transforms | equal to the closed-form matrix (largest difference 0); $R^\top R = I$ and $\det R = 1$ to $3.3 \times 10^{-16}$; last row exactly $(0, 0, 0, 1)$ | the Denavit–Hartenberg matrix, a rigid motion | $1 \times 10^{-12}$; $1 \times 10^{-14}$; exact |
+| 3000 planar configurations with 1 to 6 links: hand and every frame origin | within $2.2 \times 10^{-15}$ m; direction within $2.0 \times 10^{-15}$ rad | sums of $a_i \cos$ and $a_i \sin$ of the partial angle sums | $1 \times 10^{-12}$ |
+| 10000 configurations of a two-link arm $a = (1, 0.6)$ m | reach within $4.4 \times 10^{-16}$ m of the law of cosines, never outside $[0.4, 1.6]$ m | $r^2 = a_1^2 + a_2^2 + 2a_1a_2\cos\theta_2$ | $1 \times 10^{-12}$ |
+| 10000 configurations of a three-link arm $a = (1, 0.3, 0.2)$ m | never outside $[0.5, 1.5]$ m | $\max(0, 2\max a_i - \sum a_i) \le r \le \sum a_i$ | $1 \times 10^{-12}$ |
+
+## Running
+
+```sh
+make               # build the tests and the figure generator
+make test          # the models against theory (under a second)
+make check         # build, tests and the theory handbook check
+make theory-figs   # regenerate docs/theory/figures and values.md
+make theory-check  # docs/theory against the code
+```
+
+Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard library only).
 
 ## Planned models
 
-Robotics: Forward kinematics of a planar arm, Inverse kinematics of a two-link arm, Jacobian and singularities, Numerical IK by damped least squares, Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
+Robotics: Inverse kinematics of a two-link arm, Jacobian and singularities, Numerical IK by damped least squares, Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
 
 ## License
 
