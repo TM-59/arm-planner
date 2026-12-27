@@ -85,7 +85,7 @@ static State peaks(const Trajectory *tr)
 {
     State most = {0, 0, 0};
     for (int i = 0; i <= 10000; i++) {
-        State s = at(tr, tr->duration * i / 10000);
+        State s = at(tr, tr->duration * (i / 10000.0));
         most.v = worse(most.v, fabs(s.v));
         most.a = worse(most.a, fabs(s.a));
     }
