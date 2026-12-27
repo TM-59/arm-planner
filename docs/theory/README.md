@@ -14,6 +14,7 @@ Why the models are correct, from the repository alone: every law and formula the
 3. [The Jacobian and singular configurations](03-jacobian.md) — the velocity of the hand, manipulability, and the joint angles where it vanishes
 4. [Numerical inverse kinematics by damped least squares](04-numerical-ik.md) — a joint step that stays bounded near singular configurations, and when the iteration can stop short of the target
 5. [Cubic and quintic trajectories](05-trajectories.md) — joint motions that start and end with prescribed position, velocity and acceleration
+6. [The differential-drive robot](06-differential-drive.md) — the arc driven at constant wheel speeds, and the pose told by the wheel rotations
 
 ## How the pieces depend on each other
 
@@ -31,6 +32,7 @@ flowchart TD
     S08 --> S09
     S03 --> S09
     S10["S10 cubic: position and velocity at both ends"] --> S11["S11 quintic: acceleration too"]
+    S12["S12 differential drive: constant wheel speeds drive a circular arc"] --> S13["S13 odometry: exact on arcs, second order otherwise"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -48,6 +50,8 @@ flowchart TD
 | S09 | The distance from hand to target has a local minimum above zero only for a target outside the workspace, so an iteration that leaves saddles reaches every reachable target and stops at the distance to the workspace from any other | [4](04-numerical-ik.md) | `figures/dls-convergence.svg` | `src/dls.c#dls_ik` | `tests/test_dls.c#test_dls_ik_reaches`, `tests/test_dls.c#test_dls_ik_reports_unreachable` |
 | S10 | $p = p_0 + v_0 T s + (3\Delta - (2v_0 + v_1)T)\,s^2 + ((v_0 + v_1)T - 2\Delta)\,s^3$ with $s = t/T$ is the cubic that meets position and velocity at both ends | [5](05-trajectories.md) | `figures/cubic.svg` | `src/trajectory.c#cubic_trajectory`, `src/trajectory.c#trajectory_at` | `tests/test_trajectory.c#test_cubic_boundary`, `tests/test_trajectory.c#test_rest_to_rest` |
 | S11 | One quintic meets position, velocity and acceleration at both ends; from rest to rest it is $p_0 + \Delta(10s^3 - 15s^4 + 6s^5)$ | [5](05-trajectories.md) | `figures/quintic.svg` | `src/trajectory.c#quintic_trajectory`, `src/trajectory.c#trajectory_at` | `tests/test_trajectory.c#test_quintic_boundary`, `tests/test_trajectory.c#test_rest_to_rest` |
+| S12 | Wheel speeds $\omega_L$, $\omega_R$ give $v = \rho(\omega_R + \omega_L)/2$ and $\omega = \rho(\omega_R - \omega_L)/b$; at constant speeds the robot drives an arc of radius $v / \omega$ | [6](06-differential-drive.md) | `figures/drive-arcs.svg` | `src/drive.c#drive_twist`, `src/drive.c#drive_wheels`, `src/drive.c#drive_simulate` | `tests/test_drive.c#test_drive_arc`, `tests/test_drive.c#test_drive_twist` |
+| S13 | Moving the pose along the chord $\Delta s \sin(\Delta\varphi/2)/(\Delta\varphi/2)$ in the direction $\varphi + \Delta\varphi/2$ is exact at constant wheel speeds; at changing speeds the error falls with the square of the interval | [6](06-differential-drive.md) | `figures/odometry.svg` | `src/drive.c#drive_odometry` | `tests/test_drive.c#test_odometry_exact_on_arcs`, `tests/test_drive.c#test_odometry_order` |
 
 ## Checks and tolerances
 
@@ -75,6 +79,11 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_quintic_boundary` | 10000 random motions: position, velocity and acceleration at both ends; the same integrals | $1 \times 10^{-12}$ rad, rad/s and rad/s² |
 | `test_rest_to_rest` | 100 motions of each kind from rest to rest: 101 positions against the closed forms; peak speed and acceleration of a scan of 10001 times against theirs | $1 \times 10^{-12}$ rad; $1 \times 10^{-6}$ relative |
 | `test_trajectory_refuses` | bad durations and boundary values and times outside the motion return $-1$ | exact |
+| `test_drive_arc` | 500 random robots over 5 s in 5000 steps: the integrated pose against the arc, a straight line and a turn on the spot | $1 \times 10^{-10}$ m and rad |
+| `test_drive_twist` | 1000 pairs of wheel speeds: each wheel's ground speed from $v \mp \omega b/2$, and the inverse | $1 \times 10^{-12}$ m/s and rad/s |
+| `test_odometry_exact_on_arcs` | 1000 random robots: one update and ten updates against the arc; a turn of $10^{-13}$ rad against the straight line | $1 \times 10^{-11}$; $2 \times 10^{-12}$ m and rad |
+| `test_odometry_order` | changing wheel speeds over 10 s: order of the position error at each doubling from 200 to 3200 readings against 2; the reference with 40000 steps against 20000 | 0.05; $1 \times 10^{-10}$ m |
+| `test_drive_refuses` | five bad inputs return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

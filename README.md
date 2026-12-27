@@ -75,6 +75,18 @@ A cubic polynomial of time meets a prescribed position and velocity at both ends
 | 10000 random quintics: position, velocity and acceleration at both ends | within $2.9 \times 10^{-13}$ | the prescribed values | $1 \times 10^{-12}$ |
 | 200 motions from rest to rest: peak speed and acceleration | within $1.1 \times 10^{-8}$ relative | $\tfrac32$, $6$; $\tfrac{15}{8}$, $\tfrac{10}{\sqrt3}$ (in units of $\Delta/T$, $\Delta/T^2$) | $1 \times 10^{-6}$ |
 
+### Differential-drive robot
+
+Two wheels on one axle give the forward speed $v = \rho(\omega_R + \omega_L)/2$ and the turning rate $\omega = \rho(\omega_R - \omega_L)/b$; at constant speeds the robot drives an arc of radius $v/\omega$. `drive_simulate` integrates the motion for any wheel speeds, `drive_odometry` estimates the pose from the wheel rotations ([src/drive.c](src/drive.c), theory in [docs/theory/06-differential-drive.md](docs/theory/06-differential-drive.md)).
+
+![Paths of a robot for four pairs of wheel speeds](docs/theory/figures/drive-arcs.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 500 random robots over 5 s: integrated pose | within $3.9 \times 10^{-12}$ | the circular arc | $1 \times 10^{-10}$ m and rad |
+| 1000 random robots: one odometry update | within $1.6 \times 10^{-14}$ | the circular arc | $1 \times 10^{-11}$ m and rad |
+| Changing wheel speeds, 200 to 3200 readings: order of the error | 1.9999 to 2.0000 | 2 | 0.05 |
+
 ## Running
 
 ```sh
@@ -89,7 +101,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Robotics: Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
+Robotics: A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
 
 ## License
 

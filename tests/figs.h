@@ -15,5 +15,6 @@ int figs_ik(void);
 int figs_jacobian(void);
 int figs_dls(void);
 int figs_trajectory(void);
+int figs_drive(void);
 
 #endif

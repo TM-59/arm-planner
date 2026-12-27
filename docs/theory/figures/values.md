@@ -2,7 +2,7 @@
 
 Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
 
-Three-link arm a = (1, 0.7, 0.4) m unless stated.
+Three-link arm a = (1, 0.7, 0.4) m or two-link arm a = (1, 0.7) m unless stated.
 
 | Figure | Point | Value |
 |---|---|---|
@@ -38,3 +38,10 @@ Three-link arm a = (1, 0.7, 0.4) m unless stated.
 | cubic.svg | v0 = -1, v1 = 2 rad/s | ends met within 0.0e+00; largest speed 2.0000 rad/s |
 | quintic.svg | cubic, 1 rad in 1 s from rest to rest | acceleration 6.0000 at the start, at most 6.0000 rad/s^2; speed at most 1.5000 rad/s |
 | quintic.svg | quintic, 1 rad in 1 s from rest to rest | acceleration 0.0000 at the start, at most 5.7733 rad/s^2 (10 / sqrt(3) = 5.7735); speed at most 1.8750 rad/s |
+| drive-arcs.svg | wheels at 5 and 5 rad/s | v = 0.250 m/s, omega = 0.0000 rad/s; end (1.500000, 0.000000) m, at most 1.5e-13 m from the arc |
+| drive-arcs.svg | wheels at 4 and 6 rad/s | v = 0.250 m/s, omega = 0.3333 rad/s; end (0.681973, 1.062110) m, at most 1.1e-13 m from the arc |
+| drive-arcs.svg | wheels at 5 and 3 rad/s | v = 0.200 m/s, omega = -0.3333 rad/s; end (0.545578, -0.849688) m, at most 8.8e-14 m from the arc |
+| drive-arcs.svg | wheels at 1 and 6 rad/s | v = 0.175 m/s, omega = 0.8333 rad/s; end (-0.201374, 0.150431) m, at most 1.1e-13 m from the arc |
+| odometry.svg | 50 readings in 10 s | error 5.882e-04 m with the arc, 6.225e-02 m along the old heading |
+| odometry.svg | 400 readings in 10 s | error 9.206e-06 m with the arc, 7.745e-03 m along the old heading |
+| odometry.svg | 3200 readings in 10 s | error 1.439e-07 m with the arc, 9.675e-04 m along the old heading |

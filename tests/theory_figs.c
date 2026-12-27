@@ -162,10 +162,11 @@ int main(int argc, char **argv)
         return 1;
     }
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
-                    "do not edit by hand.\n\nThree-link arm a = (1, 0.7, 0.4) m unless stated.\n\n"
+                    "do not edit by hand.\n\nThree-link arm a = (1, 0.7, 0.4) m "
+                    "or two-link arm a = (1, 0.7) m unless stated.\n\n"
                     "| Figure | Point | Value |\n|---|---|---|\n");
     int bad = frames_figure() | arm_figure() | workspace_figure() | figs_ik() |
-              figs_jacobian() | figs_dls() | figs_trajectory();
+              figs_jacobian() | figs_dls() | figs_trajectory() | figs_drive();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
