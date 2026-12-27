@@ -5,7 +5,7 @@ Why the models are correct, from the repository alone: every law and formula the
 - Conventions: SI units, angles in radians; standard Denavit–Hartenberg parameters $(a_i, \alpha_i, d_i, \theta_i)$ with revolute joints, $\theta_i$ = offset + joint variable $q_i$; a transform is a $4 \times 4$ homogeneous matrix acting on column vectors; the planar arm moves in the $x$–$y$ plane of the base frame.
 - The reference poses are the closed forms, written out in the tests independently of `src/kinematics.c`; the test configurations are random from fixed seeds.
 - Figures and the numbers quoted in the text are produced by the code itself: `make theory-figs` rewrites [figures/](figures/) and [figures/values.md](figures/values.md).
-- `make theory-check` fails when a statement has no figure, a link or figure is broken, a referenced function or test no longer exists, or a public function is missing from the tables below.
+- `make theory-check` fails when a statement has no figure, a link or figure is broken, a legend covers data, a referenced function or test no longer exists, or a public function is missing from the tables below.
 
 ## Pages
 
