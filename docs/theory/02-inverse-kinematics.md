@@ -1,6 +1,6 @@
 # 2. Inverse kinematics of a two-link arm
 
-Forward kinematics gives the hand for known joint angles; a robot needs the opposite, the joint angles that bring the hand to a target. For two links in the plane the answer is a triangle: its sides are the two links and the line from the base to the target, so the law of cosines gives the elbow angle, once for each side of that line the elbow can lie on. Every measured number quoted here is taken from [figures/values.md](figures/values.md), which `make theory-figs` regenerates.
+Forward kinematics gives the hand for known joint angles; a robot needs the opposite, the joint angles that bring the hand to a target. For two links in the plane the answer is a triangle: its sides are the two links and the line from the base to the target, so the law of cosines gives the elbow angle, once for each side of that line the elbow can lie on. The measured numbers quoted here are printed by `make test` or taken from [figures/values.md](figures/values.md), which `make theory-figs` regenerates.
 
 ## S04 — The closed-form solutions, elbow on either side
 
@@ -18,7 +18,7 @@ $$\cos\theta_2 = \frac{r^2 - a_1^2 - a_2^2}{2 a_1 a_2}, \qquad \theta_2 = \opera
 
 **Code.** `two_link_ik` in `src/ik.c`, which writes the solution with $\theta_2 \ge 0$ first and the one with $\theta_2 \le 0$ second.
 
-**Check.** `test_ik_returns_target`: for 10000 random arms ($a_1, a_2 \in [0.1, 1]$ m) and targets spread over the whole annulus, `planar_arm_pose`, the forward kinematics of S02, brings both solutions back to the target within $1 \times 10^{-12}$ m, and the two elbow angles have opposite signs. `test_ik_recovers_angles`: 10000 random configurations with the elbow at least 0.1 rad from straight and from folded, and the hand at least 0.05 m from the base, are recovered from their hand position within $1 \times 10^{-12}$ rad.
+**Check.** `test_ik_returns_target`: for 10000 random arms ($a_1, a_2 \in [0.1, 1]$ m) and targets spread over the whole annulus, `planar_arm_pose`, the forward kinematics of S02, brings both solutions back to the target within $1 \times 10^{-12}$ m, and the two elbow angles have opposite signs. `test_ik_recovers_angles`: 10000 random configurations with the elbow at least 0.1 rad from straight and from folded, and the hand at least 0.05 m from the base, are recovered from their hand position within $1 \times 10^{-12}$ rad. Measured: the hand within $2.3 \times 10^{-14}$ m of the target, and 9988 configurations (12 fell too close to the base) recovered within $1.6 \times 10^{-14}$ rad.
 
 ## S05 — Two solutions inside the annulus, one on its edge, none outside
 
@@ -34,4 +34,4 @@ $$\cos\theta_2 = \frac{r^2 - a_1^2 - a_2^2}{2 a_1 a_2}, \qquad \theta_2 = \opera
 
 **Code.** `two_link_ik` in `src/ik.c` returns the number of solutions, and $-1$ for a length that is not a positive finite number or a target that is not finite.
 
-**Check.** `test_ik_solution_count`: eight targets with an exact answer (among them the 3-4-5 triangle, the edges of $a = (1, 0.5)$ m and the base of an arm with equal links) give 2, 1 or 0 solutions; 2000 targets inside by $10^{-9}\,(a_1 + a_2)$ give two and the targets outside by as much give none; for 1000 targets on the outer edge the hand is within $1 \times 10^{-12}$ m and the elbow within $1 \times 10^{-6}$ rad of straight; five bad inputs are refused. `test_ik_solutions_mirror`: for 10000 random targets the elbow of one solution is the mirror image of the other within $1 \times 10^{-12}$ m.
+**Check.** `test_ik_solution_count`: eight targets with an exact answer (among them the 3-4-5 triangle, the edges of $a = (1, 0.5)$ m and the base of an arm with equal links) give 2, 1 or 0 solutions; 2000 targets inside by $10^{-9}\,(a_1 + a_2)$ give two and the targets outside by as much give none; for 1000 targets on the outer edge the hand is within $1 \times 10^{-12}$ m and the elbow within $1 \times 10^{-6}$ rad of straight; five bad inputs are refused. `test_ik_solutions_mirror`: for 10000 random targets the elbow of one solution is the mirror image of the other within $1 \times 10^{-12}$ m. Measured: every count as predicted, the hand within $4.4 \times 10^{-16}$ m on the edge, the mirror images within $1.1 \times 10^{-15}$ m.

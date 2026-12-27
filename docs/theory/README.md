@@ -10,6 +10,7 @@ Why the models are correct, from the repository alone: every law and formula the
 ## Pages
 
 1. [Forward kinematics of a planar arm](01-forward-kinematics.md) — the Denavit–Hartenberg transform, the pose of a planar arm, the reach of a two-link arm
+2. [Inverse kinematics of a two-link arm](02-inverse-kinematics.md) — the two closed-form solutions, and how many there are
 
 ## How the pieces depend on each other
 
@@ -17,6 +18,8 @@ Why the models are correct, from the repository alone: every law and formula the
 flowchart TD
     S01["S01 DH transform A = Rz Tz Tx Rx: closed form, a rigid motion"] --> S02["S02 planar arm: x, y = sums of a_i cos, sin of the partial angle sums"]
     S02 --> S03["S03 two-link reach: law of cosines, annulus |a1 - a2| <= r <= a1 + a2"]
+    S03 --> S04["S04 closed-form inverse kinematics: elbow on either side"]
+    S04 --> S05["S05 two solutions inside the annulus, one on its edge, none outside"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -26,6 +29,8 @@ flowchart TD
 | S01 | $A_i = R_z(\theta_i) T_z(d_i) T_x(a_i) R_x(\alpha_i)$ equals the closed-form Denavit–Hartenberg matrix, its rotation block satisfies $R^\top R = I$ and $\det R = 1$, and the pose is $T = A_1 \cdots A_n$ | [1](01-forward-kinematics.md) | `figures/frames.svg` | `src/kinematics.c#dh_transform`, `src/kinematics.c#transform_mul`, `src/kinematics.c#forward_kinematics` | `tests/test_kinematics.c#test_dh_transform` |
 | S02 | With $\alpha_i = d_i = 0$ the hand is at $x = \sum a_i \cos(\theta_1 + \cdots + \theta_i)$, $y = \sum a_i \sin(\theta_1 + \cdots + \theta_i)$ and points along $\varphi = \sum \theta_i$; frame $k$ sits at the partial sum | [1](01-forward-kinematics.md) | `figures/arm.svg` | `src/kinematics.c#forward_kinematics`, `src/kinematics.c#planar_arm_pose` | `tests/test_kinematics.c#test_planar_forward_kinematics` |
 | S03 | A two-link arm reaches $r = \sqrt{a_1^2 + a_2^2 + 2a_1a_2\cos\theta_2}$, so its workspace is the annulus $\lvert a_1 - a_2 \rvert \le r \le a_1 + a_2$; $n$ links reach between $\max(0, 2\max a_i - \sum a_i)$ and $\sum a_i$ | [1](01-forward-kinematics.md) | `figures/workspace.svg` | `src/kinematics.c#planar_arm_pose` | `tests/test_kinematics.c#test_two_link_workspace` |
+| S04 | $\cos\theta_2 = (r^2 - a_1^2 - a_2^2) / (2a_1a_2)$ with either sign of $\theta_2$, and $\theta_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(a_2\sin\theta_2, a_1 + a_2\cos\theta_2)$, put the hand of a two-link arm at $(x, y)$ | [2](02-inverse-kinematics.md) | `figures/ik-poses.svg` | `src/ik.c#two_link_ik` | `tests/test_ik.c#test_ik_returns_target`, `tests/test_ik.c#test_ik_recovers_angles` |
+| S05 | There are two solutions for $\lvert a_1 - a_2 \rvert < r < a_1 + a_2$, mirror images in the line from the base to the target, one on either edge and none outside | [2](02-inverse-kinematics.md) | `figures/ik-branches.svg` | `src/ik.c#two_link_ik` | `tests/test_ik.c#test_ik_solution_count`, `tests/test_ik.c#test_ik_solutions_mirror` |
 
 ## Checks and tolerances
 
@@ -36,6 +41,10 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_dh_transform` | 200 random links: every entry of `dh_transform` against the closed form; $\lVert R^\top R - I \rVert_{\max}$; $\lvert \det R - 1 \rvert$; the last row against $(0, 0, 0, 1)$; 200 links compared | $1 \times 10^{-12}$; $1 \times 10^{-14}$; $1 \times 10^{-14}$; exact |
 | `test_planar_forward_kinematics` | $n = 1, \dots, 6$ links, 500 random configurations each: the hand and every frame origin of `forward_kinematics`, and $x$, $y$ of `planar_arm_pose`, against the sums; $\varphi$ against $\sum \theta_i$ on the circle; 3000 configurations compared | $1 \times 10^{-12}$ m; $1 \times 10^{-12}$ rad |
 | `test_two_link_workspace` | $a = (1, 0.6)$ m, 10000 random configurations: $r$ against the law of cosines and against $[0.4, 1.6]$ m; the stretched and folded arm against 1.6 and 0.4 m; $a = (1, 0.3, 0.2)$ m, 10000 configurations: $r$ against $[0.5, 1.5]$ m; 20000 configurations compared | $1 \times 10^{-12}$ m |
+| `test_ik_returns_target` | 10000 random two-link arms and targets over the whole annulus: the hand of `planar_arm_pose` at both solutions against the target; both signs of $\theta_2$ present; all compared | $1 \times 10^{-12}$ m; exact |
+| `test_ik_recovers_angles` | 10000 random configurations with $0.1 \le \lvert\theta_2\rvert \le \pi - 0.1$ and the hand at least 0.05 m from the base: the solution with the sign of $\theta_2$ against the configuration; more than 9000 compared | $1 \times 10^{-12}$ rad |
+| `test_ik_solutions_mirror` | 10000 random targets: the elbow of one solution against the mirror image of the other, and the two elbow angles against each other's negative | $1 \times 10^{-12}$ m and rad |
+| `test_ik_solution_count` | eight exact targets, 2000 targets just inside, 1000 on the outer edge, others just outside, five bad inputs: number of solutions; hand and elbow angle on the edge | exact; $1 \times 10^{-12}$ m; $1 \times 10^{-6}$ rad |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

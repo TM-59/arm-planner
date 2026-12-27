@@ -1,8 +1,10 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every pose is computed by src/kinematics.c; nothing is drawn by hand. */
+ * The figures of docs/theory/01-forward-kinematics.md are here, those of the other pages in
+ * tests/figs_<model>.c. Every value is computed by the models of src/; nothing is drawn by hand. */
 #include "../src/kinematics.h"
 #include "../src/svg.h"
+#include "figs.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -10,12 +12,12 @@
 #include <string.h>
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 static const double PI = 3.14159265358979323846;
 static const double A[3] = {1, 0.7, 0.4};
 static const char *colors[4] = {"#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"};
 
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -70,7 +72,7 @@ static int frames_figure(void)
     }
     Chart ch = {"Frames of a three-link planar arm", "x (m)", "y (m)", -0.8, 3.6, -0.3, 1.93, NULL, 0,
                 5};
-    return svg_plot(path("frames.svg"), &ch, s, 4);
+    return svg_plot(fig_path("frames.svg"), &ch, s, 4);
 }
 
 /* S02: four poses from forward_kinematics and the closed-form hand positions. */
@@ -105,7 +107,7 @@ static int arm_figure(void)
     s[4] = (Series){"closed-form hand", hx, hy, 4, "#222222", SVG_DOTS};
     Chart ch = {"A three-link planar arm in four poses", "x (m)", "y (m)", -2.3, 3.6, -1.5, 1.5,
                 NULL, 0, 6};
-    return svg_plot(path("arm.svg"), &ch, s, 5);
+    return svg_plot(fig_path("arm.svg"), &ch, s, 5);
 }
 
 /* S03: 2000 hand positions of the two-link arm and the circles r = a1 - a2, a1 + a2. */
@@ -144,7 +146,7 @@ static int workspace_figure(void)
                    {"r = a1 - a2", ix, iy, C, colors[2], SVG_LINE}};
     Chart ch = {"Workspace of a two-link arm", "x (m)", "y (m)", -2.4, 4.5, -1.75, 1.75, NULL, 0,
                 6};
-    return svg_plot(path("workspace.svg"), &ch, s, 3);
+    return svg_plot(fig_path("workspace.svg"), &ch, s, 3);
 }
 
 int main(int argc, char **argv)
@@ -154,7 +156,7 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
@@ -162,7 +164,7 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nThree-link arm a = (1, 0.7, 0.4) m unless stated.\n\n"
                     "| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = frames_figure() | arm_figure() | workspace_figure();
+    int bad = frames_figure() | arm_figure() | workspace_figure() | figs_ik();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;

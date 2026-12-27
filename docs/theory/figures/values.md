@@ -15,3 +15,10 @@ Three-link arm a = (1, 0.7, 0.4) m unless stated.
 | arm.svg | q = (-60, 30, 60) deg | hand (1.452627944163, -1.016025403784) m, closed form (1.452627944163, -1.016025403784) m |
 | arm.svg | four poses | largest distance from the closed form 5.0e-16 m |
 | workspace.svg | a = (1, 0.6) m, 2000 random configurations | reach from 0.400000 to 1.600000 m (bounds 0.4 and 1.6 m) |
+| ik-poses.svg | target (1.2, 0.5) m, elbow angle > 0 | q = (-0.167279, 1.427449) rad, hand 1.1e-16 m from the target |
+| ik-poses.svg | target (1.2, 0.5) m, elbow angle < 0 | q = (0.956861, -1.427449) rad, hand 0.0e+00 m from the target |
+| ik-poses.svg | target (-0.9, 0.7) m, elbow angle > 0 | q = (1.826682, 1.706931) rad, hand 1.1e-16 m from the target |
+| ik-poses.svg | target (-0.9, 0.7) m, elbow angle < 0 | q = (3.134417, -1.706931) rad, hand 2.2e-16 m from the target |
+| ik-poses.svg | target (0.3, -0.8) m, elbow angle > 0 | q = (-1.970836, 2.144632) rad, hand 1.1e-16 m from the target |
+| ik-poses.svg | target (0.3, -0.8) m, elbow angle < 0 | q = (-0.453215, -2.144632) rad, hand 5.6e-17 m from the target |
+| ik-branches.svg | a = (1, 0.7) m, 29 distances from 0.3 to 1.7 m | largest distance from r(theta_2) 1.7e-16 m |
