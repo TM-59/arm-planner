@@ -20,7 +20,7 @@ the vector from joint $i$ to the hand turned by $90°$. Yoshikawa's manipulabili
 
 **Code.** `planar_jacobian` in `src/jacobian.c` takes the joint positions from `forward_kinematics`; `manipulability` sums the squared minors, because forming $\det(J J^\top)$ directly would leave a rounding error of $10^{-16}$ whose root, $10^{-8}$, hides the zero.
 
-**Check.** `test_jacobian_is_derivative`: for 3000 random arms with 1 to 6 links every column is within $1 \times 10^{-10}$ m/rad of the five-point central difference of `planar_arm_pose` with a step of $10^{-3}$ rad, whose own error is below $10^{-11}$ (truncation $h^4 / 30$ of the reach, up to 6 m, and rounding $10^{-15} / h$). `test_jacobian_two_link`: for 10000 random two-link arms $J$ and $w$ are within $1 \times 10^{-12}$ of the closed forms.
+**Check.** `test_jacobian_is_derivative`: for 3000 random arms with 1 to 6 links every column is within $1 \times 10^{-10}$ m/rad of the five-point central difference of `planar_arm_pose` with a step of $10^{-3}$ rad, whose own error is below $10^{-11}$ (truncation $h^4 / 30$ of the reach, up to 6 m, and rounding $10^{-15} / h$). `test_jacobian_two_link`: for 10000 random two-link arms $J$ and $w$ are within $1 \times 10^{-12}$ of the closed forms. Measured: $8.8 \times 10^{-13}$ m/rad from the differences, $5.0 \times 10^{-16}$ m and $3.3 \times 10^{-16}$ m² from the closed forms.
 
 ## S07 — Singular exactly when all links lie on one line
 
@@ -40,4 +40,4 @@ and $w = 0$ exactly when all links are parallel, $\theta_2, \dots, \theta_n \in 
 
 **Code.** `planar_jacobian` and `manipulability` in `src/jacobian.c`.
 
-**Check.** `test_singular_angles_two_link`: for 100 random two-link arms a scan of one turn of $\theta_2$ in 1000 steps finds exactly two sign changes of $\det J$, and bisection puts them within $1 \times 10^{-12}$ rad of $0$ and $\pi$. `test_singular_iff_parallel`: for 50 random arms of each length $n = 1, \dots, 6$ and every way to fold them onto a line (3150 configurations) $w \le 10^{-12}$; for 10000 random bent arms $w$ is not below the bound by more than $1 \times 10^{-12}$.
+**Check.** `test_singular_angles_two_link`: for 100 random two-link arms a scan of one turn of $\theta_2$ in 1000 steps finds exactly two sign changes of $\det J$, and bisection puts them within $1 \times 10^{-12}$ rad of $0$ and $\pi$. `test_singular_iff_parallel`: for 50 random arms of each length $n = 1, \dots, 6$ and every way to fold them onto a line (3150 configurations) $w \le 10^{-12}$; for 10000 random bent arms $w$ is not below the bound by more than $1 \times 10^{-12}$. Measured: two zeros for each of the 100 arms, within $4.5 \times 10^{-16}$ rad; $w \le 3.4 \times 10^{-15}$ m² on a line; no bent arm below the bound.

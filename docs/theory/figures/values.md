@@ -22,3 +22,8 @@ Three-link arm a = (1, 0.7, 0.4) m unless stated.
 | ik-poses.svg | target (0.3, -0.8) m, elbow angle > 0 | q = (-1.970836, 2.144632) rad, hand 1.1e-16 m from the target |
 | ik-poses.svg | target (0.3, -0.8) m, elbow angle < 0 | q = (-0.453215, -2.144632) rad, hand 5.6e-17 m from the target |
 | ik-branches.svg | a = (1, 0.7) m, 29 distances from 0.3 to 1.7 m | largest distance from r(theta_2) 1.7e-16 m |
+| ellipses.svg | theta_2 = -30 deg | w = 0.350000 m^2 (a1 a2 sin = 0.350000); fastest 1.775 and slowest 0.202 m/s of 120 directions |
+| ellipses.svg | theta_2 = -90 deg | w = 0.700000 m^2 (a1 a2 sin = 0.700000); fastest 1.300 and slowest 0.539 m/s of 120 directions |
+| ellipses.svg | theta_2 = -150 deg | w = 0.350000 m^2 (a1 a2 sin = 0.350000); fastest 0.736 and slowest 0.476 m/s of 120 directions |
+| ellipses.svg | theta_2 = -175 deg | w = 0.061009 m^2 (a1 a2 sin = 0.061009); fastest 0.761 and slowest 0.081 m/s of 120 directions |
+| manipulability.svg | a = (1, 0.7) m | w = 6.9e-17 m^2 at -180 deg, 0.0e+00 at 0 deg, 0.700000 at 90 deg; largest distance from the closed form 1.1e-16 m^2 |

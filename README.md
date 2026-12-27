@@ -36,6 +36,19 @@ The links and the line from the base to the target form a triangle, so $\cos\the
 | 10000 pairs of solutions | within $1.1 \times 10^{-15}$ m | mirror images in the line to the target | $1 \times 10^{-12}$ m |
 | Number of solutions: 8 exact targets, 2000 just inside, others just outside, 1000 on the edge | all as predicted | 2, 0, 1 | exact |
 
+### Jacobian and singular configurations
+
+Column $i$ of the Jacobian is the vector from joint $i$ to the hand turned by $90°$. The manipulability $w = \sqrt{\det(J J^\top)}$ vanishes exactly when all links lie on one line; for two links $w = a_1 a_2 \lvert\sin\theta_2\rvert$, zero with the arm stretched or folded ([src/jacobian.c](src/jacobian.c), theory in [docs/theory/03-jacobian.md](docs/theory/03-jacobian.md)).
+
+![Manipulability ellipses of a two-link arm with four elbow angles](docs/theory/figures/ellipses.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 3000 random arms with 1 to 6 links: $J$ | within $8.8 \times 10^{-13}$ m/rad | finite differences of the forward kinematics | $1 \times 10^{-10}$ |
+| 10000 two-link arms: $w$ | within $3.3 \times 10^{-16}$ m² | $a_1 a_2 \lvert\sin\theta_2\rvert$ | $1 \times 10^{-12}$ |
+| 100 two-link arms: zeros of $\det J$ in one turn of $\theta_2$ | two each, within $4.5 \times 10^{-16}$ rad | $0$ and $\pi$ | $1 \times 10^{-12}$ rad |
+| 3150 arms folded onto a line | $w \le 3.4 \times 10^{-15}$ m² | 0 | $1 \times 10^{-12}$ |
+
 ## Running
 
 ```sh
@@ -50,7 +63,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Robotics: Jacobian and singularities, Numerical IK by damped least squares, Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
+Robotics: Numerical IK by damped least squares, Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
 
 ## License
 

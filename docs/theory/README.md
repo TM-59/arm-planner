@@ -11,6 +11,7 @@ Why the models are correct, from the repository alone: every law and formula the
 
 1. [Forward kinematics of a planar arm](01-forward-kinematics.md) — the Denavit–Hartenberg transform, the pose of a planar arm, the reach of a two-link arm
 2. [Inverse kinematics of a two-link arm](02-inverse-kinematics.md) — the two closed-form solutions, and how many there are
+3. [The Jacobian and singular configurations](03-jacobian.md) — the velocity of the hand, manipulability, and the joint angles where it vanishes
 
 ## How the pieces depend on each other
 
@@ -20,6 +21,9 @@ flowchart TD
     S02 --> S03["S03 two-link reach: law of cosines, annulus |a1 - a2| <= r <= a1 + a2"]
     S03 --> S04["S04 closed-form inverse kinematics: elbow on either side"]
     S04 --> S05["S05 two solutions inside the annulus, one on its edge, none outside"]
+    S02 --> S06["S06 Jacobian: column i is the vector from joint i to the hand, turned by 90 degrees"]
+    S06 --> S07["S07 singular exactly when all links lie on one line"]
+    S03 --> S07
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -31,6 +35,8 @@ flowchart TD
 | S03 | A two-link arm reaches $r = \sqrt{a_1^2 + a_2^2 + 2a_1a_2\cos\theta_2}$, so its workspace is the annulus $\lvert a_1 - a_2 \rvert \le r \le a_1 + a_2$; $n$ links reach between $\max(0, 2\max a_i - \sum a_i)$ and $\sum a_i$ | [1](01-forward-kinematics.md) | `figures/workspace.svg` | `src/kinematics.c#planar_arm_pose` | `tests/test_kinematics.c#test_two_link_workspace` |
 | S04 | $\cos\theta_2 = (r^2 - a_1^2 - a_2^2) / (2a_1a_2)$ with either sign of $\theta_2$, and $\theta_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(a_2\sin\theta_2, a_1 + a_2\cos\theta_2)$, put the hand of a two-link arm at $(x, y)$ | [2](02-inverse-kinematics.md) | `figures/ik-poses.svg` | `src/ik.c#two_link_ik` | `tests/test_ik.c#test_ik_returns_target`, `tests/test_ik.c#test_ik_recovers_angles` |
 | S05 | There are two solutions for $\lvert a_1 - a_2 \rvert < r < a_1 + a_2$, mirror images in the line from the base to the target, one on either edge and none outside | [2](02-inverse-kinematics.md) | `figures/ik-branches.svg` | `src/ik.c#two_link_ik` | `tests/test_ik.c#test_ik_solution_count`, `tests/test_ik.c#test_ik_solutions_mirror` |
+| S06 | $J_i = \partial p / \partial q_i$ is the vector from joint $i$ to the hand turned by $90°$, and $w = \sqrt{\det(J J^\top)}$ is $a_1 a_2 \lvert\sin\theta_2\rvert$ for two links | [3](03-jacobian.md) | `figures/ellipses.svg` | `src/jacobian.c#planar_jacobian`, `src/jacobian.c#manipulability` | `tests/test_jacobian.c#test_jacobian_is_derivative`, `tests/test_jacobian.c#test_jacobian_two_link` |
+| S07 | $w$ is at least a quarter of $\bigl(\sum_{i<j} a_i^2 a_j^2 \sin^2(\varphi_i - \varphi_j)\bigr)^{1/2}$ and vanishes exactly when all links are parallel; for two links at $\theta_2 = 0$ and $\pi$ | [3](03-jacobian.md) | `figures/manipulability.svg` | `src/jacobian.c#planar_jacobian`, `src/jacobian.c#manipulability` | `tests/test_jacobian.c#test_singular_angles_two_link`, `tests/test_jacobian.c#test_singular_iff_parallel` |
 
 ## Checks and tolerances
 
@@ -45,6 +51,10 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_ik_recovers_angles` | 10000 random configurations with $0.1 \le \lvert\theta_2\rvert \le \pi - 0.1$ and the hand at least 0.05 m from the base: the solution with the sign of $\theta_2$ against the configuration; more than 9000 compared | $1 \times 10^{-12}$ rad |
 | `test_ik_solutions_mirror` | 10000 random targets: the elbow of one solution against the mirror image of the other, and the two elbow angles against each other's negative | $1 \times 10^{-12}$ m and rad |
 | `test_ik_solution_count` | eight exact targets, 2000 targets just inside, 1000 on the outer edge, others just outside, five bad inputs: number of solutions; hand and elbow angle on the edge | exact; $1 \times 10^{-12}$ m; $1 \times 10^{-6}$ rad |
+| `test_jacobian_is_derivative` | 3000 random arms with 1 to 6 links: every column against the five-point central difference of `planar_arm_pose`, step $10^{-3}$ rad | $1 \times 10^{-10}$ m/rad |
+| `test_jacobian_two_link` | 10000 random two-link arms: $J$ and $w$ against the closed forms; 0 and 17 links refused | $1 \times 10^{-12}$ m; $1 \times 10^{-12}$ m²; exact |
+| `test_singular_angles_two_link` | 100 random two-link arms: number of zeros of $\det J$ in one turn of $\theta_2$; the zeros against $0$ and $\pi$ | exact; $1 \times 10^{-12}$ rad |
+| `test_singular_iff_parallel` | 3150 arms with all links on one line: $w$ against 0; 10000 random bent arms: how far $w$ falls below the bound of S07 | $1 \times 10^{-12}$ m² |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

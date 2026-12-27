@@ -164,7 +164,8 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nThree-link arm a = (1, 0.7, 0.4) m unless stated.\n\n"
                     "| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = frames_figure() | arm_figure() | workspace_figure() | figs_ik();
+    int bad = frames_figure() | arm_figure() | workspace_figure() | figs_ik() |
+              figs_jacobian();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
