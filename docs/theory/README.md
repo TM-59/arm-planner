@@ -12,6 +12,7 @@ Why the models are correct, from the repository alone: every law and formula the
 1. [Forward kinematics of a planar arm](01-forward-kinematics.md) — the Denavit–Hartenberg transform, the pose of a planar arm, the reach of a two-link arm
 2. [Inverse kinematics of a two-link arm](02-inverse-kinematics.md) — the two closed-form solutions, and how many there are
 3. [The Jacobian and singular configurations](03-jacobian.md) — the velocity of the hand, manipulability, and the joint angles where it vanishes
+4. [Numerical inverse kinematics by damped least squares](04-numerical-ik.md) — a joint step that stays bounded near singular configurations, and when the iteration can stop short of the target
 
 ## How the pieces depend on each other
 
@@ -24,6 +25,10 @@ flowchart TD
     S02 --> S06["S06 Jacobian: column i is the vector from joint i to the hand, turned by 90 degrees"]
     S06 --> S07["S07 singular exactly when all links lie on one line"]
     S03 --> S07
+    S06 --> S08["S08 damped least squares: a step no longer than |e| / (2 lambda)"]
+    S07 --> S09["S09 at rest away from the target only when it is out of reach"]
+    S08 --> S09
+    S03 --> S09
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -37,6 +42,8 @@ flowchart TD
 | S05 | There are two solutions for $\lvert a_1 - a_2 \rvert < r < a_1 + a_2$, mirror images in the line from the base to the target, one on either edge and none outside | [2](02-inverse-kinematics.md) | `figures/ik-branches.svg` | `src/ik.c#two_link_ik` | `tests/test_ik.c#test_ik_solution_count`, `tests/test_ik.c#test_ik_solutions_mirror` |
 | S06 | $J_i = \partial p / \partial q_i$ is the vector from joint $i$ to the hand turned by $90°$, and $w = \sqrt{\det(J J^\top)}$ is $a_1 a_2 \lvert\sin\theta_2\rvert$ for two links | [3](03-jacobian.md) | `figures/ellipses.svg` | `src/jacobian.c#planar_jacobian`, `src/jacobian.c#manipulability` | `tests/test_jacobian.c#test_jacobian_is_derivative`, `tests/test_jacobian.c#test_jacobian_two_link` |
 | S07 | $w$ is at least a quarter of $\bigl(\sum_{i<j} a_i^2 a_j^2 \sin^2(\varphi_i - \varphi_j)\bigr)^{1/2}$ and vanishes exactly when all links are parallel; for two links at $\theta_2 = 0$ and $\pi$ | [3](03-jacobian.md) | `figures/manipulability.svg` | `src/jacobian.c#planar_jacobian`, `src/jacobian.c#manipulability` | `tests/test_jacobian.c#test_singular_angles_two_link`, `tests/test_jacobian.c#test_singular_iff_parallel` |
+| S08 | $\Delta q = J^\top (J J^\top + \lambda^2 I)^{-1} e$ minimises $\lVert J\Delta q - e \rVert^2 + \lambda^2 \lVert \Delta q \rVert^2$ and is no longer than $\lVert e \rVert / (2\lambda)$ at any configuration | [4](04-numerical-ik.md) | `figures/dls-step.svg` | `src/dls.c#dls_step` | `tests/test_dls.c#test_dls_step`, `tests/test_dls.c#test_dls_step_bound_is_sharp` |
+| S09 | The distance from hand to target has a local minimum above zero only for a target outside the workspace, so an iteration that leaves saddles reaches every reachable target and stops at the distance to the workspace from any other | [4](04-numerical-ik.md) | `figures/dls-convergence.svg` | `src/dls.c#dls_ik` | `tests/test_dls.c#test_dls_ik_reaches`, `tests/test_dls.c#test_dls_ik_reports_unreachable` |
 
 ## Checks and tolerances
 
@@ -55,6 +62,11 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_jacobian_two_link` | 10000 random two-link arms: $J$ and $w$ against the closed forms; 0 and 17 links refused | $1 \times 10^{-12}$ m; $1 \times 10^{-12}$ m²; exact |
 | `test_singular_angles_two_link` | 100 random two-link arms: number of zeros of $\det J$ in one turn of $\theta_2$; the zeros against $0$ and $\pi$ | exact; $1 \times 10^{-12}$ rad |
 | `test_singular_iff_parallel` | 3150 arms with all links on one line: $w$ against 0; 10000 random bent arms: how far $w$ falls below the bound of S07 | $1 \times 10^{-12}$ m² |
+| `test_dls_step` | 10000 random arms with 2 to 6 links, half of them singular or nearly so: residual of the normal equations over $\lVert e \rVert \sum a_i$; excess of the step over $\lVert e \rVert / (2\lambda)$ | $1 \times 10^{-9}$ relative |
+| `test_dls_step_bound_is_sharp` | 1000 two-link arms: the step along the weakest direction with $\lambda = \sigma_{\min}$ against $\lVert e \rVert / (2\lambda)$, with $\lambda = 0$ against $\lVert e \rVert / \sigma_{\min}$; a singular arm without damping, negative and not-a-number damping and no links refused | $1 \times 10^{-9}$ relative; exact |
+| `test_dls_ik_reaches` | arms with 2 to 6 links: 2000 targets over the workspace, 500 on its outer edge, 500 from an arm on the line of the target: all reached; hand of `planar_arm_pose` against the target | exact; $1 \times 10^{-9}$ m |
+| `test_dls_ik_reports_unreachable` | 1000 targets beyond the reach, 1000 in the hole: all reported; final distance against the distance to the workspace | exact; $1 \times 10^{-9}$ m |
+| `test_dls_ik_refuses` | six bad inputs return $-1$ and an exhausted step limit $-2$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

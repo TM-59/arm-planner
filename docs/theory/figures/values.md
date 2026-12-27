@@ -27,3 +27,9 @@ Three-link arm a = (1, 0.7, 0.4) m unless stated.
 | ellipses.svg | theta_2 = -150 deg | w = 0.350000 m^2 (a1 a2 sin = 0.350000); fastest 0.736 and slowest 0.476 m/s of 120 directions |
 | ellipses.svg | theta_2 = -175 deg | w = 0.061009 m^2 (a1 a2 sin = 0.061009); fastest 0.761 and slowest 0.081 m/s of 120 directions |
 | manipulability.svg | a = (1, 0.7) m | w = 6.9e-17 m^2 at -180 deg, 0.0e+00 at 0 deg, 0.700000 at 90 deg; largest distance from the closed form 1.1e-16 m^2 |
+| dls-step.svg | no damping | 400 of 401 angles solved, longest step 501.6 rad per m at 0.3 deg |
+| dls-step.svg | lambda = 0.05 m | longest step 9.999 rad per m at 7.5 deg, bound 1 / (2 lambda) = 10 |
+| dls-step.svg | lambda = 0.1 m | longest step 4.999 rad per m at 15.0 deg, bound 1 / (2 lambda) = 5 |
+| dls-convergence.svg | inside, r = 1.2 m | reached after 6 steps, distance 0.000000000122 m |
+| dls-convergence.svg | on the edge, r = 2.1 m | reached after 17 steps, distance 0.000000000493 m |
+| dls-convergence.svg | outside, r = 2.6 m | out of reach after 120 steps, distance 0.500000000000 m |

@@ -49,6 +49,20 @@ Column $i$ of the Jacobian is the vector from joint $i$ to the hand turned by $9
 | 100 two-link arms: zeros of $\det J$ in one turn of $\theta_2$ | two each, within $4.5 \times 10^{-16}$ rad | $0$ and $\pi$ | $1 \times 10^{-12}$ rad |
 | 3150 arms folded onto a line | $w \le 3.4 \times 10^{-15}$ m² | 0 | $1 \times 10^{-12}$ |
 
+### Numerical inverse kinematics by damped least squares
+
+Longer arms are moved towards the target in steps $\Delta q = J^\top (J J^\top + \lambda^2 I)^{-1} e$, which stay below $\lVert e \rVert / (2\lambda)$ where the undamped step blows up. The distance to the target has no local minimum above zero inside the workspace, so `dls_ik` either reaches the target or reports it as out of reach with the arm at the closest pose ([src/dls.c](src/dls.c), theory in [docs/theory/04-numerical-ik.md](docs/theory/04-numerical-ik.md)).
+
+![Length of the step against the elbow angle with and without damping](docs/theory/figures/dls-step.svg)
+
+![Distance of the hand from the target against the number of steps](docs/theory/figures/dls-convergence.svg)
+
+| Check | Measured | Theory | Tolerance |
+|---|---|---|---|
+| 10000 steps, half of them at or near singular arms | normal equations to $1.5 \times 10^{-11}$, never above the bound | $\lVert \Delta q \rVert \le \lVert e \rVert / (2\lambda)$ | $1 \times 10^{-9}$ |
+| 3000 targets in the workspace of arms with 2 to 6 links, 500 of them on its edge | all reached, in at most 231 steps | reachable | $1 \times 10^{-9}$ m |
+| 2000 targets outside the workspace | all reported, in at most 8400 steps, $1.1 \times 10^{-13}$ m from the closest distance | $r - \sum a_i$ or $2\max a_i - \sum a_i - r$ | $1 \times 10^{-9}$ m |
+
 ## Running
 
 ```sh
@@ -63,7 +77,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Robotics: Numerical IK by damped least squares, Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
+Robotics: Cubic and quintic trajectory planning, Differential-drive robot kinematics, A* path planning on a grid, Rapidly-exploring random trees, Arm dynamics by Lagrange's equations.
 
 ## License
 

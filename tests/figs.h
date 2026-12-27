@@ -13,5 +13,6 @@ const char *fig_path(const char *name);
 /* One per model, in tests/figs_<model>.c. Returns 0 when every figure was written. */
 int figs_ik(void);
 int figs_jacobian(void);
+int figs_dls(void);
 
 #endif
