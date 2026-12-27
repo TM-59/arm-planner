@@ -33,3 +33,8 @@ Three-link arm a = (1, 0.7, 0.4) m unless stated.
 | dls-convergence.svg | inside, r = 1.2 m | reached after 6 steps, distance 0.000000000122 m |
 | dls-convergence.svg | on the edge, r = 2.1 m | reached after 17 steps, distance 0.000000000493 m |
 | dls-convergence.svg | outside, r = 2.6 m | out of reach after 120 steps, distance 0.500000000000 m |
+| cubic.svg | v0 = 0, v1 = 0 rad/s | ends met within 0.0e+00; largest speed 0.7500 rad/s |
+| cubic.svg | v0 = 2, v1 = 0 rad/s | ends met within 0.0e+00; largest speed 2.0000 rad/s |
+| cubic.svg | v0 = -1, v1 = 2 rad/s | ends met within 0.0e+00; largest speed 2.0000 rad/s |
+| quintic.svg | cubic, 1 rad in 1 s from rest to rest | acceleration 6.0000 at the start, at most 6.0000 rad/s^2; speed at most 1.5000 rad/s |
+| quintic.svg | quintic, 1 rad in 1 s from rest to rest | acceleration 0.0000 at the start, at most 5.7733 rad/s^2 (10 / sqrt(3) = 5.7735); speed at most 1.8750 rad/s |

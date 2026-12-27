@@ -13,6 +13,7 @@ Why the models are correct, from the repository alone: every law and formula the
 2. [Inverse kinematics of a two-link arm](02-inverse-kinematics.md) — the two closed-form solutions, and how many there are
 3. [The Jacobian and singular configurations](03-jacobian.md) — the velocity of the hand, manipulability, and the joint angles where it vanishes
 4. [Numerical inverse kinematics by damped least squares](04-numerical-ik.md) — a joint step that stays bounded near singular configurations, and when the iteration can stop short of the target
+5. [Cubic and quintic trajectories](05-trajectories.md) — joint motions that start and end with prescribed position, velocity and acceleration
 
 ## How the pieces depend on each other
 
@@ -29,6 +30,7 @@ flowchart TD
     S07 --> S09["S09 at rest away from the target only when it is out of reach"]
     S08 --> S09
     S03 --> S09
+    S10["S10 cubic: position and velocity at both ends"] --> S11["S11 quintic: acceleration too"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -44,6 +46,8 @@ flowchart TD
 | S07 | $w$ is at least a quarter of $\bigl(\sum_{i<j} a_i^2 a_j^2 \sin^2(\varphi_i - \varphi_j)\bigr)^{1/2}$ and vanishes exactly when all links are parallel; for two links at $\theta_2 = 0$ and $\pi$ | [3](03-jacobian.md) | `figures/manipulability.svg` | `src/jacobian.c#planar_jacobian`, `src/jacobian.c#manipulability` | `tests/test_jacobian.c#test_singular_angles_two_link`, `tests/test_jacobian.c#test_singular_iff_parallel` |
 | S08 | $\Delta q = J^\top (J J^\top + \lambda^2 I)^{-1} e$ minimises $\lVert J\Delta q - e \rVert^2 + \lambda^2 \lVert \Delta q \rVert^2$ and is no longer than $\lVert e \rVert / (2\lambda)$ at any configuration | [4](04-numerical-ik.md) | `figures/dls-step.svg` | `src/dls.c#dls_step` | `tests/test_dls.c#test_dls_step`, `tests/test_dls.c#test_dls_step_bound_is_sharp` |
 | S09 | The distance from hand to target has a local minimum above zero only for a target outside the workspace, so an iteration that leaves saddles reaches every reachable target and stops at the distance to the workspace from any other | [4](04-numerical-ik.md) | `figures/dls-convergence.svg` | `src/dls.c#dls_ik` | `tests/test_dls.c#test_dls_ik_reaches`, `tests/test_dls.c#test_dls_ik_reports_unreachable` |
+| S10 | $p = p_0 + v_0 T s + (3\Delta - (2v_0 + v_1)T)\,s^2 + ((v_0 + v_1)T - 2\Delta)\,s^3$ with $s = t/T$ is the cubic that meets position and velocity at both ends | [5](05-trajectories.md) | `figures/cubic.svg` | `src/trajectory.c#cubic_trajectory`, `src/trajectory.c#trajectory_at` | `tests/test_trajectory.c#test_cubic_boundary`, `tests/test_trajectory.c#test_rest_to_rest` |
+| S11 | One quintic meets position, velocity and acceleration at both ends; from rest to rest it is $p_0 + \Delta(10s^3 - 15s^4 + 6s^5)$ | [5](05-trajectories.md) | `figures/quintic.svg` | `src/trajectory.c#quintic_trajectory`, `src/trajectory.c#trajectory_at` | `tests/test_trajectory.c#test_quintic_boundary`, `tests/test_trajectory.c#test_rest_to_rest` |
 
 ## Checks and tolerances
 
@@ -67,6 +71,10 @@ The poses are sums and products of a few numbers of size about 1, so the closed 
 | `test_dls_ik_reaches` | arms with 2 to 6 links: 2000 targets over the workspace, 500 on its outer edge, 500 from an arm on the line of the target: all reached; hand of `planar_arm_pose` against the target | exact; $1 \times 10^{-9}$ m |
 | `test_dls_ik_reports_unreachable` | 1000 targets beyond the reach, 1000 in the hole: all reported; final distance against the distance to the workspace | exact; $1 \times 10^{-9}$ m |
 | `test_dls_ik_refuses` | six bad inputs return $-1$ and an exhausted step limit $-2$ | exact |
+| `test_cubic_boundary` | 10000 random motions: position and velocity at both ends; integrals of velocity and acceleration against the changes of position and velocity | $1 \times 10^{-12}$ rad and rad/s |
+| `test_quintic_boundary` | 10000 random motions: position, velocity and acceleration at both ends; the same integrals | $1 \times 10^{-12}$ rad, rad/s and rad/s² |
+| `test_rest_to_rest` | 100 motions of each kind from rest to rest: 101 positions against the closed forms; peak speed and acceleration of a scan of 10001 times against theirs | $1 \times 10^{-12}$ rad; $1 \times 10^{-6}$ relative |
+| `test_trajectory_refuses` | bad durations and boundary values and times outside the motion return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

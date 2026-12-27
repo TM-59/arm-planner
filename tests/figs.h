@@ -14,5 +14,6 @@ const char *fig_path(const char *name);
 int figs_ik(void);
 int figs_jacobian(void);
 int figs_dls(void);
+int figs_trajectory(void);
 
 #endif

@@ -20,7 +20,7 @@ From rest to rest it is $p_0 + \Delta\,(3s^2 - 2s^3)$, with the largest velocity
 
 **Code.** `cubic_trajectory` in `src/trajectory.c` computes the coefficients in $s$, and `trajectory_at` evaluates position, velocity and acceleration.
 
-**Check.** `test_cubic_boundary`: for 10000 random pairs of ends ($p$ up to $\pi$ rad, $v$ up to 2 rad/s, $T$ from 1 to 5 s) the four conditions hold within $1 \times 10^{-12}$, and the integrals of velocity and acceleration over the motion, by a quadrature that is exact for these degrees, give the changes of position and velocity within $1 \times 10^{-12}$. `test_rest_to_rest`: 100 motions follow the closed form within $1 \times 10^{-12}$ rad and have its peaks within $1 \times 10^{-6}$ relative on a scan of 10001 times.
+**Check.** `test_cubic_boundary`: for 10000 random pairs of ends ($p$ up to $\pi$ rad, $v$ up to 2 rad/s, $T$ from 1 to 5 s) the four conditions hold within $1 \times 10^{-12}$, and the integrals of velocity and acceleration over the motion, by a quadrature that is exact for these degrees, give the changes of position and velocity within $1 \times 10^{-12}$. `test_rest_to_rest`: 100 motions follow the closed form within $1 \times 10^{-12}$ rad and have its peaks within $1 \times 10^{-6}$ relative on a scan of 10001 times. Measured: ends within $1.0 \times 10^{-14}$, integrals within $1.3 \times 10^{-14}$, closed form within $8.0 \times 10^{-15}$ rad, peaks within $1.1 \times 10^{-8}$.
 
 ## S11 — A quintic also meets the acceleration
 
@@ -40,4 +40,4 @@ From rest to rest it is $p_0 + \Delta\,(10s^3 - 15s^4 + 6s^5)$, with the largest
 
 **Code.** `quintic_trajectory` and `trajectory_at` in `src/trajectory.c`.
 
-**Check.** `test_quintic_boundary`: for 10000 random pairs of ends (as in S10, with accelerations up to 4 rad/s²) the six conditions and the two integrals hold within $1 \times 10^{-12}$. `test_rest_to_rest` compares the closed form and the peaks as in S10. `test_trajectory_refuses`: durations that are not positive and finite, boundary values that are not numbers and times outside $[0, T]$ are refused.
+**Check.** `test_quintic_boundary`: for 10000 random pairs of ends (as in S10, with accelerations up to 4 rad/s²) the six conditions and the two integrals hold within $1 \times 10^{-12}$. `test_rest_to_rest` compares the closed form and the peaks as in S10. `test_trajectory_refuses`: durations that are not positive and finite, boundary values that are not numbers and times outside $[0, T]$ are refused. Measured: ends within $2.9 \times 10^{-13}$, integrals within $1.2 \times 10^{-13}$.
